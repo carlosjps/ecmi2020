@@ -1,0 +1,253 @@
+---
+title: "Interactive plots"
+author: "bilbomat"
+output:   
+  html_document:
+    theme: cerulean
+    df_print: paged
+    code_folding: hide
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = F, message = F)
+
+library(tidyverse)
+
+
+
+
+pollen <- readxl::read_excel("data/ecmi_pollen.xlsx")
+
+
+pollen <- pollen %>% mutate(poll6m = as.numeric(poll6m), 
+                  sourcestrength = as.factor(sourcestrength))
+
+
+pollen2 <- pollen %>% mutate(DateTime= time) %>% 
+  separate(col = time, into = c("date", "time"), sep = " ") %>% 
+  mutate(date2=date) %>%
+  separate(col = date, into= c("day", "year"), sep= "/year") %>% 
+  mutate(year = as.factor(year),
+         #year = as.numeric(as.factor(year)), 
+         time = hms::as_hms(time),
+         day = lubridate::dmy(str_replace_all(date2, c("year1" = "2018", "year2" = "2019"))),
+         m=lubridate::month(as.Date(day, format="%d/%m")),
+         d=lubridate::day(as.Date(day, format="%d/%m")))
+ 
+
+## Addition of a numeric column describing each 7.5-minute interval (1:192) for every day:
+
+pollen2 <- pollen2 %>% mutate(timeofday = (as.numeric(time)/450)+1)
+
+```
+
+## Daily Values {.tabset}
+
+### Pollen Counts at 1.5 meters (Pollen Grains/m3)
+
+```{r}
+
+
+
+
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(poll1 = mean(poll1m, na.rm = T), 
+            poll6 = mean(poll6m, na.rm = T)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=poll1, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Pollen at 1.5 meters (NA's removed)"))
+
+
+
+
+pollen2 %>% filter(as.numeric(year)==1) %>% 
+  ggplot(aes(x = time, y= poll1m)) +
+  geom_line() +
+   facet_wrap(~day) +
+  ggtitle("7.5-Minute pollen count at 1.5 meters: Year 1")
+
+#pollen2 %>% filter(as.numeric(year)==2, is.na(poll6m)) %>% select(poll6m, time, day) %>% View()
+
+plotly::plot_ly(pollen2, x = ~time, y = ~poll1m, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Pollen count at 1.5 m"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
+
+### Pollen Counts at 6 meters (Pollen Grains/m3)
+
+```{r}
+
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(poll1 = mean(poll1m, na.rm = T), 
+            poll6 = mean(poll6m, na.rm = T)) %>%
+  ggplot(aes(x=time, y=poll6, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Pollen at 6 meters (NA's removed)"))
+
+
+pollen2 %>% filter(as.numeric(year)==1) %>% 
+  ggplot(aes(x = time, y= poll6m)) +
+  geom_line() +
+   facet_wrap(~day, ncol = 3) +
+  ggtitle(" 7.5-Minute pollen count at 6 meters: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~poll6m, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Pollen count at 6 m"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+```
+
+
+
+
+### Mean temperature (ºC)
+
+```{r}
+
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(temp = mean(Tmean)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=temp, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Temparature"))
+
+
+#pollen2 %>% filter(as.numeric(year)==1) %>% 
+#  ggplot(aes(x = time, y= Tmean)) +
+#  geom_line() +
+#   facet_wrap(~day) +
+#  ggtitle("Mean temperature: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~Tmean, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Mean Temperature"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
+
+### Mean relative humidity (%)
+
+```{r}
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(rh = mean(RHmean)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=rh, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Relative Humidity"))
+
+
+
+#pollen2 %>% filter(as.numeric(year)==1) %>% 
+#  ggplot(aes(x = time, y= RHmean)) +
+#  geom_line() +
+#   facet_wrap(~day) +
+#  ggtitle("Mean relative humidity: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~RHmean, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Mean Relative Humidity"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
+
+### Mean global solar radiation (W/m2)
+
+```{r}
+
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(rad = mean(RADmean)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=rad, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Global Solar Radiation"))
+
+#pollen2 %>% filter(as.numeric(year)==1) %>% 
+#  ggplot(aes(x = time, y= RADmean)) +
+#  geom_line() +
+#   facet_wrap(~day) +
+#  ggtitle("Mean global solar radiation: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~RADmean, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Global solar radiation"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
+
+### Precipitation (mm)
+
+```{r}
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(rain = mean(RainSum)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=rain, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of Precipitation"))
+
+#pollen2 %>% filter(as.numeric(year)==1) %>% 
+#  ggplot(aes(x = time, y= RainSum)) +
+#  geom_line() +
+#   facet_wrap(~day) +
+#  ggtitle("Precipitation: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~RainSum, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Precipitation"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
+
+
+### Turbulent Kinetic Energy (m2/s2)
+
+```{r}
+
+ 
+plotly::ggplotly(pollen2 %>% group_by(time, year) %>% 
+  summarise(tke = mean(tke, na.rm = T)) %>%
+  #filter(as.numeric(year)==1) %>%
+  ggplot(aes(x=time, y=tke, col = year)) +
+  geom_line() +
+  ggtitle("7.5-Minute Average of TKE (NA's removed)"))
+
+
+
+#pollen2 %>% filter(as.numeric(year)==1) %>% 
+#  ggplot(aes(x = time, y= tke)) +
+#  geom_line() +
+#   facet_wrap(~day) +
+#  ggtitle("Turbulent Kinetic Energy: Year 1")
+
+
+
+plotly::plot_ly(pollen2, x = ~time, y = ~tke, name = ~date2, type = 'scatter', mode = 'lines+markers', text = ~paste('Day: ', date2), color = ~day) %>% plotly::layout(yaxis=list(title="Turbulent Kinetic Energy"))%>% plotly::config(displaylogo=F, 
+               modeBarButtons=list(list("toImage"), 
+                                   list("hoverCompareCartesian"),
+                                   list("hoverClosestCartesian")))
+
+
+```
