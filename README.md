@@ -1,14 +1,14 @@
-# ECMI 2020 Student Competition — Solo Winning Entry
+# ECMI 2020 Student Competition — Solo Bayesian Entry
 
 Submission for the **2020 European Consortium for Mathematics in Industry (ECMI) Student Competition**, completed **individually** against multi-person university teams and selected as one of the competition winners.
 
-## Problem & Methodology
+## Problem & Bayesian Methodology
 * **Challenge:** [Add 1–2 sentences on the competition problem/dataset you modeled.]
-* **Approach:** [Add 1–2 sentences on your statistical/mathematical modeling workflow in R, e.g., exploratory analysis, model selection, validation, and interpretation.]
+* **Bayesian Approach:** Applied Bayesian statistical modeling in R—drawing on biostatistics training from the Universitat de València (including Master's biostatistics TFM work supervised by Carmen Armero)—to model uncertainty, combine prior information with observed data, and draw posterior inferences rather than relying solely on rigid frequentist cutoffs.
 
 ## Repository Structure
 * `data/` — Datasets used for analysis and modeling.
-* `2. R code/` — Reproducible R scripts for data preparation, modeling, and generating outputs.
+* `2. R code/` — Reproducible R scripts for data preparation, Bayesian modeling, and generating outputs.
 * `3. Figures/` — Visualizations and plots produced from the analysis.
 * `1.Report/` — Final competition report detailing methodology, results, and conclusions.
 
